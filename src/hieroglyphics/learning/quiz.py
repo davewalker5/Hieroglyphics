@@ -40,6 +40,7 @@ class QuizRun:
         """
         if self.complete:
             raise ValueError("This quiz attempt is already complete.")
+
         return replace(
             self,
             seed=next_seed,

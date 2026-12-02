@@ -13,12 +13,16 @@ def test_catalogue_questions_offer_one_matching_group() -> None:
     previous = ""
     seen = set()
     for _ in range(300):
-        question = generate_classification_question(signs.values(), randomizer, previous)
+        question = generate_classification_question(
+            signs.values(), randomizer, previous
+        )
         assert question is not None
         assert question.repeat_key != previous
         assert question.correct.identifier == question.sign.group
         assert len({choice.identifier for choice in question.choices}) == 4
-        assert all(choice.text == group_label(choice.identifier) for choice in question.choices)
+        assert all(
+            choice.text == group_label(choice.identifier) for choice in question.choices
+        )
         assert all(" · " in choice.text for choice in question.choices)
         previous = question.repeat_key
         seen.add(question.sign.scalar)

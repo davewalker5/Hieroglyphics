@@ -80,6 +80,7 @@ def load_scenarios() -> tuple[Scenario, ...]:
     )
     if len({scenario.key for scenario in scenarios}) != len(scenarios):
         raise ValueError("A sign and function are repeated in the scenario data.")
+
     return scenarios
 
 

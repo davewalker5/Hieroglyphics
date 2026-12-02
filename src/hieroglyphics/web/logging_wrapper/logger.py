@@ -1,10 +1,10 @@
 import logging
 import os.path
 import socket
+from logging.handlers import RotatingFileHandler
+from os.path import dirname, join
 from platform import system
 from tempfile import gettempdir
-from os.path import dirname, join
-from logging.handlers import RotatingFileHandler
 
 LOGGER_NAME = "werkzeug"
 HOSTNAME = socket.gethostname()
@@ -53,7 +53,9 @@ def configure_logger(log_file_name, log_file_max_size):
         logger.removeHandler(handler)
 
     # Create a common logging format for all handlers
-    log_format = f"%(asctime)s {HOSTNAME} {IP_ADDRESS} %(process)s %(levelname)s - %(message)s"
+    log_format = (
+        f"%(asctime)s {HOSTNAME} {IP_ADDRESS} %(process)s %(levelname)s - %(message)s"
+    )
 
     # Create a console handler and formatter
     console_handler = logging.StreamHandler()
@@ -64,7 +66,9 @@ def configure_logger(log_file_name, log_file_max_size):
 
     # Create a rotating log file handler
     log_file_path = get_log_file_path(log_file_name)
-    file_handler = RotatingFileHandler(log_file_path, maxBytes=log_file_max_size, backupCount=0)
+    file_handler = RotatingFileHandler(
+        log_file_path, maxBytes=log_file_max_size, backupCount=0
+    )
     file_handler.setLevel(logging.DEBUG)
     file_formatter = logging.Formatter(log_format)
     file_handler.setFormatter(file_formatter)

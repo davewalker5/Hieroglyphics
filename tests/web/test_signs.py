@@ -2,9 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from hieroglyphics.catalogue.signs import DATA_DIRECTORY, generate_catalogue, get_catalogue
+from hieroglyphics.catalogue.signs import (
+    DATA_DIRECTORY,
+    generate_catalogue,
+    get_catalogue,
+)
 from hieroglyphics.web import create_app
-
 
 _REFERENCE_DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -99,17 +102,28 @@ def test_catalogue_detail_and_links(monkeypatch: pytest.MonkeyPatch) -> None:
         assert licence.get_data(as_text=True) == (
             _REFERENCE_DATA / "Unikemet-LICENSE.txt"
         ).read_text(encoding="utf-8")
-        assert client.get("/alphabet/").get_data(as_text=True).count('href="/signs/U+132F4"') == 4
+        assert (
+            client.get("/alphabet/")
+            .get_data(as_text=True)
+            .count('href="/signs/U+132F4"')
+            == 4
+        )
         for direction in (0, 1):
-            response = client.post("/transliterate/", data={"word": "X", "direction": direction})
+            response = client.post(
+                "/transliterate/", data={"word": "X", "direction": direction}
+            )
             assert response.get_data(as_text=True).count('href="/signs/U+132F4"') == 2
 
 
-def test_custom_sign_without_catalogue_entry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_custom_sign_without_catalogue_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Keep custom glyphs visible even when they cannot link to a catalogue entry."""
     from hieroglyphics.transliteration import transliterator
 
-    (tmp_path / "alphabet_l_to_r.csv").write_text("Letter,Code 1,Code 2\nA,13001,132F4\n", encoding="utf-8")
+    (tmp_path / "alphabet_l_to_r.csv").write_text(
+        "Letter,Code 1,Code 2\nA,13001,132F4\n", encoding="utf-8"
+    )
     monkeypatch.setenv("HIEROGLYPHICS_DATA", str(tmp_path))
     monkeypatch.setattr(transliterator, "_transliteration_tables", {})
     with create_app().test_client() as client:

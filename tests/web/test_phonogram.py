@@ -50,7 +50,9 @@ def test_phonogram_quiz(
     assert f"when it represents {reading}?" in page
     assert f'aria-label="Displayed hieroglyph">{sign.glyph}</p>' in page
     assert set(re.findall(r'name="choice" value="([^"]+)"', page)) == {
-        "UNILITERAL", "BILITERAL", "TRILITERAL"
+        "UNILITERAL",
+        "BILITERAL",
+        "TRILITERAL",
     }
     token = re.search(r'name="quiz" value="([^"]+)"', page)[1]
 

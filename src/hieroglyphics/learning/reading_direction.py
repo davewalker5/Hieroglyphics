@@ -71,6 +71,7 @@ def generate_direction_question(
     ]
     if not questions:
         return None
+
     fresh = [
         question for question in questions if question.repeat_key != previous_prompt
     ]

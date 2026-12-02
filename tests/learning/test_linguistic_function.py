@@ -36,7 +36,6 @@ def test_context_distinguishes_two_roles_of_the_same_sign() -> None:
     assert roles_by_glyph["𓀀"] == {LinguisticFunction.DETERMINATIVE}
 
 
-
 def test_every_scenario_matches_a_catalogue_role() -> None:
     """Verify the curated roles against the properties in the generated catalogue."""
     source_labels = {
@@ -49,7 +48,9 @@ def test_every_scenario_matches_a_catalogue_role() -> None:
     assert len(scenarios) == 28
     for scenario in scenarios:
         sign = signs[scenario.code_point]
-        assert source_labels[scenario.function] in sign.properties["kEH_Func"].casefold()
+        assert (
+            source_labels[scenario.function] in sign.properties["kEH_Func"].casefold()
+        )
         assert scenario.context and scenario.explanation
 
     assert generate_function_question([], Random(42)) is None

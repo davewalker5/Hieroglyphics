@@ -38,7 +38,13 @@ def index() -> str:
     function = request.args.get("function", "")
     consonants = request.args.get("consonants", "")
     groups = sorted({sign.group for sign in signs.values() if sign.group})
-    functions = sorted({sign.properties["kEH_Func"] for sign in signs.values() if sign.properties.get("kEH_Func")})
+    functions = sorted(
+        {
+            sign.properties["kEH_Func"]
+            for sign in signs.values()
+            if sign.properties.get("kEH_Func")
+        }
+    )
     return render_template(
         "signs/index.html",
         version=version,

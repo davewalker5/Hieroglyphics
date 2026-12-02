@@ -33,17 +33,38 @@ class Constraints:
         """
         if not 1 <= self.minimum_signs <= self.maximum_signs:
             raise ValueError("Invalid minimum or maximum number of signs")
-        if min(self.maximum_vertical, self.maximum_horizontal) < 1 or self.maximum_depth < 0:
-            raise ValueError("Arrangement limits must be positive and depth nonnegative")
+
+        if (
+            min(self.maximum_vertical, self.maximum_horizontal) < 1
+            or self.maximum_depth < 0
+        ):
+            raise ValueError(
+                "Arrangement limits must be positive and depth nonnegative"
+            )
+
         if not (
-            0 < self.minimum_aspect_ratio <= self.target_aspect_ratio <= self.maximum_aspect_ratio
+            0
+            < self.minimum_aspect_ratio
+            <= self.target_aspect_ratio
+            <= self.maximum_aspect_ratio
         ):
             raise ValueError("Aspect ratio limits must surround a positive target")
-        if not isfinite(self.maximum_aspect_ratio) or not 0 <= self.maximum_reduction < 1:
-            raise ValueError("Aspect ratios must be finite and reduction must be in [0, 1)")
+
+        if (
+            not isfinite(self.maximum_aspect_ratio)
+            or not 0 <= self.maximum_reduction < 1
+        ):
+            raise ValueError(
+                "Aspect ratios must be finite and reduction must be in [0, 1)"
+            )
+
         if not 0 < self.minimum_rendered_extent <= QUADRAT_SIZE:
             raise ValueError("Minimum rendered extent must fit within a quadrat")
-        if not 0 < self.minimum_sign_gap <= self.sign_gap or self.minimum_quadrat_gap < 0:
+
+        if (
+            not 0 < self.minimum_sign_gap <= self.sign_gap
+            or self.minimum_quadrat_gap < 0
+        ):
             raise ValueError("Spacing must allow separation between signs and quadrats")
 
 
@@ -64,10 +85,16 @@ class ScoringWeights:
         :raises ValueError: If any weight is invalid or all are zero.
         """
         values = (
-            self.efficiency, self.relative_size, self.aspect_ratio, self.balance, self.spacing,
+            self.efficiency,
+            self.relative_size,
+            self.aspect_ratio,
+            self.balance,
+            self.spacing,
         )
         if any(not isfinite(value) or value < 0 for value in values) or not any(values):
-            raise ValueError("Weights must be finite and nonnegative, with a positive weight")
+            raise ValueError(
+                "Weights must be finite and nonnegative, with a positive weight"
+            )
 
 
 @dataclass(frozen=True)
@@ -85,9 +112,10 @@ class CompositionSettings:
 
         :raises ValueError: If a penalty is outside [0, 1].
         """
-        if not all(0 <= value <= 1 for value in (
-            self.fragmentation_penalty, self.consistency_penalty
-        )):
+        if not all(
+            0 <= value <= 1
+            for value in (self.fragmentation_penalty, self.consistency_penalty)
+        ):
             raise ValueError("Sequence penalties must be between zero and one")
 
 

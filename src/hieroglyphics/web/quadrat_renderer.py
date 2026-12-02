@@ -1,6 +1,10 @@
 """Prepare quadrat drawings for the shared SVG template."""
 
-from hieroglyphics.composition.configuration import DEFAULT_SETTINGS, QUADRAT_SIZE, Constraints
+from hieroglyphics.composition.configuration import (
+    DEFAULT_SETTINGS,
+    QUADRAT_SIZE,
+    Constraints,
+)
 from hieroglyphics.composition.geometry import QuadratDrawing, draw_quadrat
 from hieroglyphics.composition.quadrat import Composition
 
@@ -18,5 +22,6 @@ def render_quadrats(
     :return: Per-word drawings with direction-independent geometry.
     """
     return tuple(
-        tuple(draw_quadrat(node, constraints) for node in word) for word in composition.words
+        tuple(draw_quadrat(node, constraints) for node in word)
+        for word in composition.words
     )

@@ -52,7 +52,9 @@ def test_empty_quadrat_preview(word: str) -> None:
 def test_invalid_layout() -> None:
     """Show a clear error for an unknown layout option."""
     with create_app().test_client() as client:
-        response = client.post(PREVIEW_URL, data={"word": "a", "direction": 0, "layout": "invalid"})
+        response = client.post(
+            PREVIEW_URL, data={"word": "a", "direction": 0, "layout": "invalid"}
+        )
 
     assert "Choose a valid layout mode." in response.get_data(as_text=True)
 
@@ -85,5 +87,5 @@ def test_live_glyphs_target_unique_catalogue_dialogs(layout: str) -> None:
     assert targets == ["catalogue-entry-13216"] * 2
     assert preview.count('aria-haspopup="dialog"') == 2
     assert page.count('id="catalogue-entry-13216"') == 1
-    assert 'Catalogue entry for N35' in page
+    assert "Catalogue entry for N35" in page
     assert 'id="catalogue-entry-13216"' not in preview

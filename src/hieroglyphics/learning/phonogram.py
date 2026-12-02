@@ -40,6 +40,7 @@ def generate_phonogram_question(
     for sign in signs:
         if sign.properties.get("kEH_Func", "").casefold() == "phonemogram":
             readings.extend((sign, value) for value in sign.plain_phonetic_values)
+
     if not readings:
         return None
 
