@@ -1,5 +1,5 @@
-import os
 import csv
+import os
 
 
 def get_data_folder():
@@ -30,7 +30,9 @@ def load_transliterations(table_file_name):
         _ = next(reader)
         for row in reader:
             letter = row[0].upper()
-            transliteration_table[letter] = "".join([chr(int(code, base=16)) for code in row[1:] if code])
+            transliteration_table[letter] = "".join(
+                [chr(int(code, base=16)) for code in row[1:] if code]
+            )
 
     return transliteration_table
 
@@ -93,4 +95,5 @@ def get_transliterations(table_name):
     global _transliteration_tables
     if table_name not in _transliteration_tables.keys():
         _transliteration_tables[table_name] = load_transliterations(f"{table_name}.csv")
+
     return _transliteration_tables[table_name]

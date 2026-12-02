@@ -51,6 +51,7 @@ def generate_depiction_question(
     for sign, key in described_signs:
         if not key:
             continue
+
         distractors: dict[str, Choice] = {}
         for alternative, alternative_key in described_signs:
             # Other groups keep closely related depictions out of introductory questions.
@@ -63,11 +64,13 @@ def generate_depiction_question(
                     alternative_key,
                     Choice(alternative.code_point, alternative.description),
                 )
+
         if len(distractors) >= _DISTRACTOR_COUNT:
             eligible.append((sign, list(distractors.values())))
 
     if not eligible:
         return None
+
     fresh = [entry for entry in eligible if entry[0].code_point != previous_prompt]
     sign, distractors = randomizer.choice(fresh or eligible)
     correct = Choice(sign.code_point, sign.description)

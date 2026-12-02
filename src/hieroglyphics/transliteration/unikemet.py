@@ -27,20 +27,31 @@ def load_unikemet(path: Path) -> dict[int, dict[str, str]]:
 
             fields = record.split("\t")
             if len(fields) != 3:
-                raise ValueError(f"{path}:{line_number}: expected three tab-separated fields")
+                raise ValueError(
+                    f"{path}:{line_number}: expected three tab-separated fields"
+                )
 
             code_point, property_name, value = fields
             match = _CODE_POINT.fullmatch(code_point)
-            if match is None or not _PROPERTY.fullmatch(property_name) or not value.strip():
+            if (
+                match is None
+                or not _PROPERTY.fullmatch(property_name)
+                or not value.strip()
+            ):
                 raise ValueError(f"{path}:{line_number}: invalid UniKemet record")
 
             scalar = int(match[1], 16)
             if scalar > 0x10FFFF or 0xD800 <= scalar <= 0xDFFF:
-                raise ValueError(f"{path}:{line_number}: invalid Unicode scalar {code_point}")
+                raise ValueError(
+                    f"{path}:{line_number}: invalid Unicode scalar {code_point}"
+                )
 
             properties = signs.setdefault(scalar, {})
             if property_name in properties:
-                raise ValueError(f"{path}:{line_number}: duplicate {property_name} for {code_point}")
+                raise ValueError(
+                    f"{path}:{line_number}: duplicate {property_name} for {code_point}"
+                )
+
             properties[property_name] = value
 
     if not signs:

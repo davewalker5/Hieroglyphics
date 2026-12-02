@@ -143,17 +143,19 @@ def _run_quiz(
             )
 
     version, signs = get_catalogue()
-    question = question_generator(
-        signs.values(), Random(run.seed), run.previous_prompt
-    )
+    question = question_generator(signs.values(), Random(run.seed), run.previous_prompt)
     question_number = run.answered + 1
     selected = None
     if submitting:
         if question is None or run.complete:
             abort(400, description="This question is no longer available.")
+
         selected = question.find_choice(request.form.get("choice", ""))
         if selected is None:
-            abort(400, description="Select one of the answers offered for this question.")
+            abort(
+                400, description="Select one of the answers offered for this question."
+            )
+
         run = run.record_answer(
             selected == question.correct, question.repeat_key, token_hex(_SEED_BYTES)
         )

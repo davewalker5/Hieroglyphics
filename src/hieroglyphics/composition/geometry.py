@@ -3,7 +3,11 @@
 from dataclasses import dataclass
 from itertools import accumulate
 
-from hieroglyphics.composition.configuration import DEFAULT_SETTINGS, QUADRAT_SIZE, Constraints
+from hieroglyphics.composition.configuration import (
+    DEFAULT_SETTINGS,
+    QUADRAT_SIZE,
+    Constraints,
+)
 from hieroglyphics.composition.quadrat import Axis, Group, Node
 from hieroglyphics.composition.sign_layout import sign_layout
 
@@ -35,7 +39,10 @@ class QuadratDrawing:
         """
         width_limit = QUADRAT_SIZE
         if not self.constraints.variable_width:
-            width_limit = min(QUADRAT_SIZE, QUADRAT_SIZE * self.constraints.target_aspect_ratio)
+            width_limit = min(
+                QUADRAT_SIZE, QUADRAT_SIZE * self.constraints.target_aspect_ratio
+            )
+
         return min(1, width_limit / self.width, QUADRAT_SIZE / self.height)
 
     @property
@@ -47,6 +54,7 @@ class QuadratDrawing:
         """
         if self.constraints.variable_width:
             return self.width * self.scale
+
         return min(QUADRAT_SIZE, QUADRAT_SIZE * self.constraints.target_aspect_ratio)
 
     @property
@@ -90,8 +98,10 @@ def draw_quadrat(
     if not isinstance(node, Group):
         layout = sign_layout(node.glyph)
         return QuadratDrawing(
-            layout.width, layout.height,
-            (PlacedSign(node.glyph, -layout.left, layout.top),), constraints,
+            layout.width,
+            layout.height,
+            (PlacedSign(node.glyph, -layout.left, layout.top),),
+            constraints,
         )
 
     children = tuple(draw_quadrat(child, constraints) for child in node.children)
@@ -107,7 +117,10 @@ def draw_quadrat(
             x, y = offset, (breadth - child.height) / 2
         else:
             x, y = (breadth - child.width) / 2, offset
-        signs.extend(PlacedSign(sign.glyph, sign.x + x, sign.y + y) for sign in child.signs)
+
+        signs.extend(
+            PlacedSign(sign.glyph, sign.x + x, sign.y + y) for sign in child.signs
+        )
 
     width, height = (length, breadth) if horizontal else (breadth, length)
     return QuadratDrawing(width, height, tuple(signs), constraints)

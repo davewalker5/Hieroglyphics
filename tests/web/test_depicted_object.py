@@ -47,8 +47,10 @@ def test_depicted_object_quiz(
     assert 'id="learn-catalogue-entry"' not in page
     assert 'id="transliteration-help"' not in page
 
-    selected = sign.code_point if answer_correctly else next(
-        choice for choice in choices if choice != sign.code_point
+    selected = (
+        sign.code_point
+        if answer_correctly
+        else next(choice for choice in choices if choice != sign.code_point)
     )
     data = {"quiz": token, "choice": selected}
     assert client.post("/learn/sign-value", data=data).status_code == 400
@@ -74,7 +76,9 @@ def test_depicted_object_quiz(
     assert 'data-bs-dismiss="modal">Close</button>' in dialog
     catalogue_page = client.get(catalogue_url)
     assert catalogue_page.status_code == 200
-    assert "Letters that use this sign in the app" in catalogue_page.get_data(as_text=True)
+    assert "Letters that use this sign in the app" in catalogue_page.get_data(
+        as_text=True
+    )
     assert "Its reading and meaning in an inscription depend on context." in feedback
     assert "Quiz results" in feedback
     assert f"<strong>{100 if answer_correctly else 0}%</strong>" in feedback

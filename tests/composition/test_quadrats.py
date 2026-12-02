@@ -38,7 +38,7 @@ def test_empty_words_and_word_boundaries() -> None:
 
 def test_nested_drawing() -> None:
     """Check nested placement, sign order and maximum dimensions."""
-    (drawing,), = render_quadrats(compose(["𓇋𓊪𓏏"]))
+    ((drawing,),) = render_quadrats(compose(["𓇋𓊪𓏏"]))
     tall, first_compact, second_compact = drawing.signs
     assert "".join(sign.glyph for sign in drawing.signs) == "𓇋𓊪𓏏"
     assert tall.x < first_compact.x

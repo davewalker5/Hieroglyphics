@@ -14,7 +14,10 @@ from typing import Mapping, TypedDict
 from unicodedata import normalize
 
 from hieroglyphics.transliteration import load_transliterations
-from hieroglyphics.transliteration.unikemet import load_unikemet, validate_correspondences
+from hieroglyphics.transliteration.unikemet import (
+    load_unikemet,
+    validate_correspondences,
+)
 
 DATA_DIRECTORY = Path(__file__).parent / "data"
 _CATALOGUE_PATH = DATA_DIRECTORY / "signs.json"
@@ -71,6 +74,7 @@ class Sign:
         identifier = self.properties.get("kEH_UniK", "")
         if not 0x13000 <= self.scalar <= 0x1342F:
             return ""
+
         return _GARDINER_PADDING.sub(r"\1", identifier)
 
     @property
@@ -94,18 +98,23 @@ class Sign:
         function = self.properties.get("kEH_Func", "Phonemogram")
         if function.casefold() != "phonemogram":
             return ()
+
         raw_values = normalize("NFC", self.properties.get("kEH_FVal", ""))
         values = tuple(value.strip() for value in raw_values.split("|"))
         if not all(_PLAIN_CONSONANTS.fullmatch(value) for value in values):
             return ()
+
         return tuple(dict.fromkeys(values))
 
     @property
     def consonant_count(self) -> int | None:
         """Count consonants when a phonemogram has one plain, unqualified reading."""
         value = normalize("NFC", self.properties.get("kEH_FVal", ""))
-        if self.properties.get("kEH_Func", "").casefold() == "phonemogram" and _PLAIN_CONSONANTS.fullmatch(value):
+        if self.properties.get(
+            "kEH_Func", ""
+        ).casefold() == "phonemogram" and _PLAIN_CONSONANTS.fullmatch(value):
             return len(value)
+
         return None
 
 
@@ -113,8 +122,10 @@ class Sign:
 def get_catalogue() -> tuple[str, Mapping[int, Sign]]:
     """Return the pinned Unicode version and read-only sign index."""
     data = _catalogue_data()
-    signs = {int(scalar, 16): Sign(int(scalar, 16), MappingProxyType(properties))
-             for scalar, properties in data["signs"].items()}
+    signs = {
+        int(scalar, 16): Sign(int(scalar, 16), MappingProxyType(properties))
+        for scalar, properties in data["signs"].items()
+    }
     return data["unicode_version"], MappingProxyType(signs)
 
 
@@ -177,23 +188,37 @@ def search_signs(query: str, group: str, function: str, consonants: str) -> list
     :return: Matching signs in code-point order.
     """
     term = normalize("NFC", query.strip()).casefold()
-    description_query = re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)") if term else None
+    description_query = (
+        re.compile(r"(?<!\w)" + re.escape(term) + r"(?!\w)") if term else None
+    )
     results = []
     for sign in get_catalogue()[1].values():
         if group and sign.group != group:
             continue
-        if function and normalize("NFC", sign.properties.get("kEH_Func", "")) != function:
+
+        if (
+            function
+            and normalize("NFC", sign.properties.get("kEH_Func", "")) != function
+        ):
             continue
+
         if consonants and str(sign.consonant_count or "") != consonants:
             continue
 
         identifiers = [sign.code_point, sign.code_point[2:], sign.glyph, sign.gardiner]
         for property_name in ("kEH_UniK", "kEH_Cat", "kEH_HG", "kEH_JSesh"):
             identifiers.extend(sign.properties.get(property_name, "").split())
+
         values = sign.properties.get("kEH_FVal", "").split("|")
-        searchable = {normalize("NFC", value.strip()).casefold() for value in identifiers + values}
+        searchable = {
+            normalize("NFC", value.strip()).casefold() for value in identifiers + values
+        }
         depiction = normalize("NFC", sign.description).casefold()
-        if not term or term in searchable or (description_query and description_query.search(depiction)):
+        if (
+            not term
+            or term in searchable
+            or (description_query and description_query.search(depiction))
+        ):
             results.append(sign)
 
     return results
@@ -223,6 +248,7 @@ def _select_signs(
         entry = line.partition("#")[0].strip().upper()
         if not entry:
             continue
+
         code = _GARDINER_PADDING.sub(r"\1", entry)
         matches = signs_by_code.get(code, [])
         if len(matches) != 1:
@@ -230,13 +256,16 @@ def _select_signs(
             raise ValueError(
                 f"{content_path}:{line_number}: {reason} Gardiner code {entry}"
             )
+
         sign = matches[0]
         if sign.scalar in selected:
             raise ValueError(
                 f"{content_path}:{line_number}: Duplicate Gardiner code {entry}"
             )
+
         _LOGGER.info("Selected %s (%s)", sign.gardiner, sign.code_point)
         selected[sign.scalar] = sign
+
     return selected
 
 
@@ -253,12 +282,16 @@ def _snapshot_metadata(snapshot_path: Path) -> dict[str, str]:
     if provenance_path.is_file():
         metadata = json.loads(provenance_path.read_text(encoding="utf-8"))
         if checksum != metadata["sha256"]:
-            raise ValueError("UniKemet snapshot differs from its pinned SHA-256 checksum")
+            raise ValueError(
+                "UniKemet snapshot differs from its pinned SHA-256 checksum"
+            )
     else:
         with snapshot_path.open(encoding="utf-8") as snapshot:
             match = _SNAPSHOT_HEADER.fullmatch(snapshot.readline().strip())
+
         if match is None:
             raise ValueError(f"{snapshot_path}: UniKemet version missing from header")
+
         version = match[1]
         metadata = {
             "unicode_version": version,
@@ -267,7 +300,9 @@ def _snapshot_metadata(snapshot_path: Path) -> dict[str, str]:
         }
 
     licence_name = metadata.pop("license_file", _LICENCE_NAME)
-    metadata["licence"] = snapshot_path.with_name(licence_name).read_text(encoding="utf-8")
+    metadata["licence"] = snapshot_path.with_name(licence_name).read_text(
+        encoding="utf-8"
+    )
     return metadata
 
 
@@ -303,21 +338,27 @@ def generate_catalogue(
     for sign in sorted(selected.values(), key=lambda sign: sign.scalar):
         entries[sign.code_point[2:]] = sign.properties
         _LOGGER.info("Transferring %s (%s)", sign.gardiner, sign.code_point)
+
     data = {**metadata, "signs": entries}
     contents = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     with TemporaryDirectory(dir=output_path.parent) as temporary_directory:
         temporary_output = Path(temporary_directory) / output_path.name
         temporary_output.write_text(contents, encoding="utf-8")
         temporary_output.replace(output_path)
+
     _LOGGER.info("Wrote %d signs to %s", len(entries), output_path)
 
 
 def _main() -> None:
     """Parse catalogue generation arguments and report failures on the command line."""
-    parser = argparse.ArgumentParser(description="Regenerate the packaged sign catalogue.")
+    parser = argparse.ArgumentParser(
+        description="Regenerate the packaged sign catalogue."
+    )
     parser.add_argument("content", type=Path, help="Gardiner identifier selection file")
     parser.add_argument("snapshot", type=Path, help="UniKemet snapshot file")
-    parser.add_argument("--output", type=Path, default=_CATALOGUE_PATH, help="Output JSON path")
+    parser.add_argument(
+        "--output", type=Path, default=_CATALOGUE_PATH, help="Output JSON path"
+    )
     arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:

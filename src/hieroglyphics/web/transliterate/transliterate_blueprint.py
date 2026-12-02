@@ -37,7 +37,7 @@ def transliterate_word() -> str:
     if request.method == "POST":
         try:
             direction = TextDirection(int(request.form["direction"]))
-        except (KeyError, ValueError):
+        except KeyError, ValueError:
             error = "Choose a valid text direction."
         else:
             try:

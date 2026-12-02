@@ -55,9 +55,12 @@ def test_sign_value_quiz(
     selected = correct if answer_correctly else "m"
     data = {"quiz": token, "choice": selected}
     assert client.post("/learn/phonetic-value", data=data).status_code == 400
-    assert client.post(
-        _EXERCISE_URL, data={"quiz": token, "choice": other_reading}
-    ).status_code == 400
+    assert (
+        client.post(
+            _EXERCISE_URL, data={"quiz": token, "choice": other_reading}
+        ).status_code
+        == 400
+    )
 
     response = client.post(_EXERCISE_URL, data=data)
     assert response.status_code == 200

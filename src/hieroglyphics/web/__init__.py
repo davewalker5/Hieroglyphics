@@ -42,9 +42,11 @@ def create_app() -> Flask:
     quiz_settings = json.loads(quiz_config.read_text(encoding="utf-8"))
     if not isinstance(quiz_settings, dict):
         raise ValueError("Quiz configuration must be a JSON object.")
+
     question_limit = quiz_settings.get("QUIZ_QUESTION_LIMIT")
     if type(question_limit) is not int or question_limit < 1:
         raise ValueError("QUIZ_QUESTION_LIMIT must be a positive integer.")
+
     app.config["QUIZ_QUESTION_LIMIT"] = question_limit
     app.secret_key = environ.get("HIEROGLYPHICS_SECRET_KEY") or token_hex(32)
 

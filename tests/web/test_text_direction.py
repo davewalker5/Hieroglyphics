@@ -7,12 +7,16 @@ from hieroglyphics.web.transliterate import TextDirection
 
 
 def test_can_get_l_to_r_description():
-    description = TextDirection.get_direction_description(TextDirection.LEFT_TO_RIGHT).casefold()
+    description = TextDirection.get_direction_description(
+        TextDirection.LEFT_TO_RIGHT
+    ).casefold()
     assert "left to right" == description
 
 
 def test_can_get_r_to_l_description():
-    description = TextDirection.get_direction_description(TextDirection.RIGHT_TO_LEFT).casefold()
+    description = TextDirection.get_direction_description(
+        TextDirection.RIGHT_TO_LEFT
+    ).casefold()
     assert "right to left" == description
 
 
@@ -51,5 +55,9 @@ def test_transliteration_direction(
     html = response.get_data(as_text=True)
     assert ('id="transliteration-form"' in html) == (not preview)
     assert re.findall(r'<td class="letter-cell">([^<]+)</td>', html) == letters
-    glyphs = re.findall(rf'<td class="hieroglyph-cell-{direction_class}">(.*?)</td>', html, re.S)
-    assert [tuple(map(ord, re.sub(r"<[^>]+>", "", glyph))) for glyph in glyphs] == code_points
+    glyphs = re.findall(
+        rf'<td class="hieroglyph-cell-{direction_class}">(.*?)</td>', html, re.S
+    )
+    assert [
+        tuple(map(ord, re.sub(r"<[^>]+>", "", glyph))) for glyph in glyphs
+    ] == code_points

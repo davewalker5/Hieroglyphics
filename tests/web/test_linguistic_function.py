@@ -47,9 +47,12 @@ def test_linguistic_function_quiz(
     assert 'id="learn-catalogue-entry"' not in page
     token = re.search(r'name="quiz" value="([^"]+)"', page)[1]
     selected = question.correct.identifier if answer_correctly else "DETERMINATIVE"
-    assert client.post(
-        _EXERCISE_URL, data={"quiz": token, "choice": "UNKNOWN"}
-    ).status_code == 400
+    assert (
+        client.post(
+            _EXERCISE_URL, data={"quiz": token, "choice": "UNKNOWN"}
+        ).status_code
+        == 400
+    )
 
     response = client.post(_EXERCISE_URL, data={"quiz": token, "choice": selected})
     assert response.status_code == 200

@@ -40,8 +40,10 @@ def test_gardiner_classification_quiz(
     assert sign.gardiner not in choices
     assert 'id="learn-catalogue-entry"' not in page
 
-    selected = sign.group if answer_correctly else next(
-        choice for choice in choices if choice != sign.group
+    selected = (
+        sign.group
+        if answer_correctly
+        else next(choice for choice in choices if choice != sign.group)
     )
     response = client.post(_EXERCISE_URL, data={"quiz": token, "choice": selected})
     assert response.status_code == 200
